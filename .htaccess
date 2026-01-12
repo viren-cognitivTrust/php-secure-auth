@@ -1,0 +1,35 @@
+# .htaccess - Apache configuration for security and routing
+
+# Disable directory browsing
+Options -Indexes
+
+# Enable rewrite engine
+RewriteEngine On
+
+# Force HTTPS
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Security headers
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set X-XSS-Protection "1; mode=block"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+
+# Prevent access to sensitive files
+<FilesMatch "\.(env|log|sql|md|gitignore)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# PHP security settings
+php_flag display_errors off
+php_flag log_errors on
+php_flag expose_php off
+php_value max_execution_time 30
+php_value max_input_time 30
+php_value memory_limit 128M
+php_value post_max_size 2M
+php_value upload_max_filesize 2M
+
